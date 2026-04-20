@@ -32,7 +32,10 @@ function createServer() {
       if (!event || !event.is_image) {
         return res.status(404).send('Not found');
       }
-      const fullPath = path.join(WATCH_PATH, event.file_path);
+      const fullPath = path.resolve(WATCH_PATH, event.file_path);
+      if (!fullPath.startsWith(WATCH_PATH)) {
+        return res.status(403).send('Forbidden');
+      }
       if (!fs.existsSync(fullPath)) {
         return res.status(404).send('File deleted');
       }
