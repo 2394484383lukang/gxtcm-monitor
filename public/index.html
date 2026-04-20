@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gxtcm 文件监控</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>gxtcm File Monitor</h1>
+    <div class="filters">
+      <input type="text" id="search" placeholder="搜索文件名...">
+      <input type="date" id="dateFrom">
+      <span class="filter-sep">~</span>
+      <input type="date" id="dateTo">
+      <div class="type-filters">
+        <button class="type-btn active" data-type="">全部</button>
+        <button class="type-btn" data-type="add">新建</button>
+        <button class="type-btn" data-type="change">修改</button>
+        <button class="type-btn" data-type="unlink">删除</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="stats" class="stats-bar"></div>
+    <div id="cards" class="card-grid"></div>
+    <div id="loading" class="loading" style="display:none">加载中...</div>
+    <div id="load-more" class="load-more" style="display:none">
+      <button id="load-more-btn">加载更多</button>
+    </div>
+  </main>
+  <div id="lightbox" class="lightbox" style="display:none">
+    <div class="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="">
+      <div id="lightbox-info" class="lightbox-info"></div>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
