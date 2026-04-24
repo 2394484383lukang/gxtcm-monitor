@@ -89,7 +89,7 @@ function AlertItem({ alert }) {
       </span>
       <div className="flex-1 min-w-0">
         <p className="text-sm text-[var(--text)] truncate">{alert.text}</p>
-        <p className="text-xs text-[var(--muted)] mt-1">{new Date(alert.time).toLocaleString('zh-CN')}</p>
+        <p className="text-xs text-[var(--muted)] mt-1">{alert.time}</p>
       </div>
     </div>
   );
@@ -97,11 +97,9 @@ function AlertItem({ alert }) {
 
 function OverviewTab({ overview, loading }) {
   const [hourlyData, setHourlyData] = useState([]);
-  const [topApps, setTopApps] = useState([]);
 
   useEffect(() => {
     loadHourlyData();
-    loadTopApps();
   }, []);
 
   const loadHourlyData = async () => {
@@ -122,16 +120,6 @@ function OverviewTab({ overview, loading }) {
       setHourlyData(hourly);
     } catch (error) {
       console.error('Failed to load hourly data:', error);
-    }
-  };
-
-  const loadTopApps = async () => {
-    try {
-      if (overview?.topApps) {
-        setTopApps(overview.topApps);
-      }
-    } catch (error) {
-      console.error('Failed to load top apps:', error);
     }
   };
 
@@ -222,7 +210,7 @@ function OverviewTab({ overview, loading }) {
           {/* App Usage Donut Chart */}
           <div className="card">
             <h3 className="text-lg font-semibold mb-4">应用使用时长</h3>
-            <AppDonutChart data={topApps} />
+            <AppDonutChart data={overview?.topApps || []} />
           </div>
 
           {/* Recent Alerts */}

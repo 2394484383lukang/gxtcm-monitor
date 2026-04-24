@@ -29,9 +29,9 @@ function createServer() {
 
       activities.forEach(act => {
         if (act.duration) {
-          if (act.state === 1) activeTime += act.duration;
-          else if (act.state === 2) afkTime += act.duration;
+          if (act.state === 2) afkTime += act.duration;
           else if (act.state === 3) lockTime += act.duration;
+          else activeTime += act.duration; // state 0 or 1 = active
 
           if (appTimes[act.app]) appTimes[act.app] += act.duration;
           else appTimes[act.app] = act.duration;
@@ -153,9 +153,9 @@ function createServer() {
 
       activities.forEach(act => {
         if (act.duration) {
-          if (act.state === 1) activeTime += act.duration;
-          else if (act.state === 2) afkTime += act.duration;
+          if (act.state === 2) afkTime += act.duration;
           else if (act.state === 3) lockTime += act.duration;
+          else activeTime += act.duration; // state 0 or 1 = active
 
           if (appTimes[act.app]) appTimes[act.app] += act.duration;
           else appTimes[act.app] = act.duration;
@@ -163,11 +163,14 @@ function createServer() {
       });
 
       res.json({
-        activeTime: Math.round(activeTime / 1000 / 60), // minutes
-        afkTime: Math.round(afkTime / 1000 / 60),
-        lockTime: Math.round(lockTime / 1000 / 60),
+        active: Math.round(activeTime), // seconds
+        afk: Math.round(afkTime),
+        lock: Math.round(lockTime),
+        activeTime: Math.round(activeTime),
+        afkTime: Math.round(afkTime),
+        lockTime: Math.round(lockTime),
         appTimes: Object.fromEntries(
-          Object.entries(appTimes).map(([app, duration]) => [app, Math.round(duration / 1000 / 60)])
+          Object.entries(appTimes).map(([app, duration]) => [app, Math.round(duration)])
         ),
         totalCount,
       });

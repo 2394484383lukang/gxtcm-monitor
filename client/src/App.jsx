@@ -66,7 +66,7 @@ function App() {
                     <div className="status-dot"></div>
                     <span>监控中</span>
                     <span>·</span>
-                    <span>最后更新: {new Date(overview.lastUpdate).toLocaleString('zh-CN')}</span>
+                    <span>最后更新: {overview.lastUpdate}</span>
                   </div>
                 )}
               </div>
