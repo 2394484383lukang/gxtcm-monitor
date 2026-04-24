@@ -194,8 +194,15 @@ function clearActivities() {
   getDb().prepare('DELETE FROM activities').run();
 }
 
+function cleanOld() {
+  const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const r1 = getDb().prepare('DELETE FROM events WHERE timestamp < ?').run(cutoff);
+  const r2 = getDb().prepare('DELETE FROM activities WHERE date < ?').run(cutoff.slice(0, 10));
+  console.log(`cleaned old data: ${r1.changes} events, ${r2.changes} activities`);
+}
+
 module.exports = {
   init, getDb, insertEvent, getLastHash, queryEvents, getEventById, getStats,
   insertActivity, queryActivities, getActivitiesDates, getActivitiesApps,
-  setScanCache, getScanCache, clearActivities
+  setScanCache, getScanCache, clearActivities, cleanOld
 };

@@ -49,7 +49,7 @@ npm run lint:fix             # ESLint 自动修复
 
 **数据流**: watcher → parsers → SQLite ← server API ← React 前端
 
-**数据库**: `data/monitor.db`（`DB_PATH` 可覆盖），三表 + 索引，WAL 模式。
+**数据库**: `data/monitor.db`（`DB_PATH` 可覆盖），三表 + 索引，WAL 模式。数据保留 7 天，启动时清理一次，之后每 24 小时自动清理（`db.cleanOld()`）。
 
 **依赖注入**: `db.init(database?)` 不传用文件 DB，传入内存 DB 用于测试。测试不使用 jest.mock。
 
