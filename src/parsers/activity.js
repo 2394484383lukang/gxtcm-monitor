@@ -4,24 +4,28 @@ const { insertActivity, clearActivities } = require('../db');
 
 const ACTINFO_DIR = '/usr/local/.gxtcm/tcmuih/actinfo';
 
+function parseActivityData(data) {
+  const results = [];
+  if (!data.dataRows || !data.dataRows['程序']) return results;
+  const programs = data.dataRows['程序'];
+  for (const [time, entry] of Object.entries(programs)) {
+    results.push({
+      date: data.basic.date,
+      time,
+      app: (entry.a || '').toLowerCase(),
+      title: entry.c || '',
+      duration: entry.d || 0,
+      state: entry.s || 0,
+    });
+  }
+  return results;
+}
+
 function parseActivityFile(filePath) {
   try {
     const raw = fs.readFileSync(filePath, 'utf-8');
     const data = JSON.parse(raw);
-    const results = [];
-    if (!data.dataRows || !data.dataRows['程序']) return results;
-    const programs = data.dataRows['程序'];
-    for (const [time, entry] of Object.entries(programs)) {
-      results.push({
-        date: data.basic.date,
-        time,
-        app: (entry.a || '').toLowerCase(),
-        title: entry.c || '',
-        duration: entry.d || 0,
-        state: entry.s || 0,
-      });
-    }
-    return results;
+    return parseActivityData(data);
   } catch { return []; }
 }
 
@@ -43,4 +47,4 @@ function parseFile(filePath) {
   return activities.length;
 }
 
-module.exports = { parseAll, parseFile, ACTINFO_DIR };
+module.exports = { parseAll, parseFile, parseActivityData, ACTINFO_DIR };
