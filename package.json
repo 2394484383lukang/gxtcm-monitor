@@ -7,7 +7,9 @@
     "doc": "docs"
   },
   "scripts": {
+    "dev": "node src/index.js & npm run dev --prefix client",
     "start": "node src/index.js",
+    "debug": "node --inspect src/index.js",
     "lint": "eslint src/ --config eslint.config.js",
     "lint:fix": "eslint src/ --config eslint.config.js --fix",
     "test": "jest --verbose",

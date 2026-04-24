@@ -70,11 +70,11 @@ describe('activities 表', () => {
     expect(rows).toHaveLength(2);
   });
 
-  it('重复插入会产生重复行（无 UNIQUE 约束）', () => {
+  it('重复插入会被唯一约束忽略', () => {
     seedActivities(db, [activitiesFixture[0]]);
     seedActivities(db, [activitiesFixture[0]]);
     const count = db.prepare('SELECT COUNT(*) as c FROM activities').get().c;
-    expect(count).toBe(2);
+    expect(count).toBe(1);
   });
 
   it('获取所有不重复日期', () => {

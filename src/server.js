@@ -95,6 +95,15 @@ function createServer() {
         alerts.push({ type: 'info', text: `已记录 ${appCount} 个已安装应用`, time: '', icon: 'green' });
       }
 
+      // Derive time range from activities
+      let timeRange = null;
+      if (activities.length > 0) {
+        const times = activities.map(a => a.time).filter(Boolean).sort();
+        if (times.length > 0) {
+          timeRange = { start: times[0], end: times[times.length - 1] };
+        }
+      }
+
       res.json({
         todayActivityCount: activities.length,
         activeTime: Math.round(activeTime),
@@ -106,6 +115,7 @@ function createServer() {
         topApps,
         alerts: alerts.slice(0, 10),
         lastUpdate: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+        timeRange,
       });
     } catch (err) {
       res.status(500).json({ error: err.message });
@@ -275,13 +285,33 @@ function createServer() {
       };
 
       res.setHeader('Content-Type', mimeMap[ext] || 'application/octet-stream');
-      res.setHeader('Content-Length', stat.size);
+      res.setHeader('Accept-Ranges', 'bytes');
       res.setHeader('Cache-Control', 'public, max-age=3600');
 
-      const stream = fs.createReadStream(filePath);
-      stream.on('error', () => { if (!res.headersSent) res.status(500).end(); });
-      stream.pipe(res);
-      req.on('close', () => stream.destroy());
+      const range = req.headers.range;
+      if (range) {
+        const total = stat.size;
+        const parts = range.replace(/bytes=/, '').split('-');
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : total - 1;
+        if (start >= total || end >= total) {
+          res.status(416).setHeader('Content-Range', `bytes */${total}`);
+          return res.end();
+        }
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+        res.setHeader('Content-Length', end - start + 1);
+        const stream = fs.createReadStream(filePath, { start, end });
+        stream.on('error', () => { if (!res.headersSent) res.status(500).end(); });
+        stream.pipe(res);
+        req.on('close', () => stream.destroy());
+      } else {
+        res.setHeader('Content-Length', stat.size);
+        const stream = fs.createReadStream(filePath);
+        stream.on('error', () => { if (!res.headersSent) res.status(500).end(); });
+        stream.pipe(res);
+        req.on('close', () => stream.destroy());
+      }
     } catch (err) {
       if (!res.headersSent) res.status(500).json({ error: err.message });
     }

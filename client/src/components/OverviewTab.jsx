@@ -123,8 +123,18 @@ function OverviewTab({ overview, loading, onRefresh }) {
     },
   ];
 
+  const timeRangeText = overview?.timeRange
+    ? `${overview.timeRange.start} ~ ${overview.timeRange.end}`
+    : null;
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* Time Range */}
+      {timeRangeText && (
+        <div style={{ color: '#8a8f98', fontSize: 12 }}>
+          数据范围：{timeRangeText}
+        </div>
+      )}
       {/* Stat Cards */}
       <Row gutter={16}>
         {stats.map((stat) => (

@@ -35,6 +35,13 @@ function setupSchema(database) {
       parsed_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  // Deduplicate before creating unique index (in case index was previously missing)
+  database.exec(`
+    DELETE FROM activities WHERE id NOT IN (
+      SELECT MIN(id) FROM activities GROUP BY date, time, app, title
+    )
+  `);
+  database.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_activities_unique ON activities(date, time, app, title)`);
   database.exec(`CREATE INDEX IF NOT EXISTS idx_activities_date ON activities(date)`);
   database.exec(`CREATE INDEX IF NOT EXISTS idx_activities_app ON activities(app)`);
   database.exec(`
