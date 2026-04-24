@@ -37,9 +37,8 @@ src/__tests__/              # 后端测试
 ## 常用命令
 
 ```bash
-npm start                    # 后端，端口 4100
-cd client && npm run dev     # 前端开发
-cd client && npm run build   # 前端构建
+npm start                    # 构建前端 + 启动后端，端口 4100
+cd client && npm run dev     # 前端开发（热更新）
 npm test                     # 全部测试
 npm run lint                 # ESLint 检查
 npm run lint:fix             # ESLint 自动修复
@@ -72,3 +71,4 @@ npm run lint:fix             # ESLint 自动修复
 - **数据库字段名**: 前端访问后端返回的数据库字段需用 snake_case（`event_type`、`file_path`、`file_size`），不要假设 camelCase
 - **错误反馈**: API 失败调用 `message.error()`，不要只 `console.error`
 - **数据刷新**: Tab 切换通过 refreshKey remount 子组件；资源 Tab `setInterval` 5s 刷新
+- **本地日期**: 获取当天日期必须用本地时间格式化（`getFullYear/getMonth/getDate`），禁止用 `toISOString().split('T')[0]`（返回 UTC 日期，与数据库本地日期不一致）
