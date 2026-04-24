@@ -41,6 +41,7 @@ src/__tests__/            # 后端测试（Jest + supertest）
 - **后端**: Node.js 22, Express 5, better-sqlite3 (WAL mode)
 - **前端**: React 19, Ant Design 6, ECharts 6, Vite 8
 - **测试**: Jest 30, supertest（内存 SQLite 注入，无 mock）
+- **代码规范**: ESLint 10, husky + lint-staged（pre-commit 自动检查）
 
 ## 常用命令
 
@@ -52,10 +53,14 @@ npm start                 # node src/index.js，端口 4100
 cd client && npm run dev  # Vite dev server
 cd client && npm run build
 
+# 代码检查
+npm run lint              # ESLint 检查 src/
+npm run lint:fix          # ESLint 自动修复
+
 # 测试
-npm test                  # 运行全部测试
-npm run test:unit         # 仅单元测试
-npm run test:integration  # 仅集成测试
+npm test                  # 运行全部测试（57 个用例）
+npm run test:unit         # 仅单元测试（解析器）
+npm run test:integration  # 仅集成测试（数据库 + API）
 npm run test:coverage     # 覆盖率报告
 ```
 
@@ -88,3 +93,9 @@ npm run test:coverage     # 覆盖率报告
 - API 路由用 try/catch 包裹，错误返回 `{ error: message }` + 500
 - 文件服务端点做路径白名单校验（必须在 `/usr/local/.gxtcm/` 下）
 - 活动状态: `0/1` = 活跃, `2` = AFK, `3` = 锁屏
+- 提交前自动运行 lint-staged，只检查暂存的 `src/**/*.js` 文件
+
+## Git 规范
+
+- pre-commit hook: `lint-staged` 自动 eslint --fix
+- 不跟踪: `node_modules/`, `data/`, `coverage/`, `public/assets/`, `*.log`
