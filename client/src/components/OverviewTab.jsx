@@ -34,7 +34,7 @@ function AlertItem({ alert }) {
       type={typeMap[alert.type] || 'info'}
       icon={iconMap[alert.type] || iconMap.info}
       showIcon
-      message={alert.text}
+      title={alert.text}
       description={alert.time}
       style={{ borderRadius: 8 }}
     />
@@ -146,7 +146,7 @@ function OverviewTab({ overview, loading, onRefresh }) {
                     {stat.icon}
                   </span>
                 }
-                valueStyle={{ fontWeight: 700, fontSize: 24 }}
+                styles={{ content: { fontWeight: 700, fontSize: 24 } }}
                 formatter={stat.isString ? () => <span style={{ fontWeight: 700, fontSize: 24 }}>{stat.value}</span> : undefined}
               />
             </Card>

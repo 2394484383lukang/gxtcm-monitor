@@ -207,7 +207,7 @@ function AssetTab() {
             <Table
               dataSource={filteredSoftware}
               columns={softwareColumns}
-              rowKey={(r, i) => `${r.bundleId || r.name}_${i}`}
+              rowKey={(r) => r.bundleId || r.name || Math.random().toString(36).slice(2)}
               size="small"
               pagination={{ pageSize: 20, showSizeChanger: false }}
             />
