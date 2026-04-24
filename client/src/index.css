@@ -76,15 +76,8 @@ p {
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.5rem;
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  background: var(--card-hover);
-  border-color: var(--accent);
-  box-shadow: 0 0 20px rgba(233, 69, 96, 0.1);
+  border-radius: 10px;
+  padding: 1.25rem;
 }
 
 /* Glass Morphism */
@@ -271,23 +264,28 @@ input::placeholder, textarea::placeholder {
 /* Tab Navigation */
 .tabs {
   display: flex;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  background: var(--card);
-  border-radius: 12px;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--bg);
+  border-radius: 8px;
   border: 1px solid var(--border);
 }
 
+.tabs.compact {
+  background: var(--bg);
+  border-radius: 6px;
+}
+
 .tab {
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
   background: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .tab:hover {
@@ -297,8 +295,17 @@ input::placeholder, textarea::placeholder {
 
 .tab.active {
   color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.tab.compact {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.tab.compact.active {
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
 }
 
 /* Table Styles */

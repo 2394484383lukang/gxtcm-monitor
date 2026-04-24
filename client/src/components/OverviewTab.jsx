@@ -135,7 +135,7 @@ function OverviewTab({ overview, loading }) {
   const formatTime = (seconds) => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
-    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+    return `${hours}h ${minutes}m`;
   };
 
   if (loading) {
@@ -147,7 +147,7 @@ function OverviewTab({ overview, loading }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Stat Cards */}
       <div className="grid grid-cols-4 gap-4">
         <StatCard
@@ -197,35 +197,32 @@ function OverviewTab({ overview, loading }) {
         />
       </div>
 
-      {/* Bottom Section */}
-      <div className="grid grid-cols-3 gap-6">
-        {/* Left: Hourly Activity Chart */}
-        <div className="col-span-2 card">
-          <h3 className="text-lg font-semibold mb-4">24小时活动分布</h3>
+      {/* Middle: Charts row - equal split */}
+      <div className="grid grid-cols-2 gap-5">
+        {/* Hourly Activity Chart */}
+        <div className="card">
+          <h3 className="text-sm font-semibold text-[var(--muted)] uppercase tracking-wider mb-3">24小时活动分布</h3>
           <HourlyBarChart data={hourlyData} />
         </div>
 
-        {/* Right: App Usage & Alerts */}
-        <div className="space-y-6">
-          {/* App Usage Donut Chart */}
-          <div className="card">
-            <h3 className="text-lg font-semibold mb-4">应用使用时长</h3>
-            <AppDonutChart data={overview?.topApps || []} />
-          </div>
-
-          {/* Recent Alerts */}
-          <div className="card">
-            <h3 className="text-lg font-semibold mb-4">最近告警</h3>
-            <div className="space-y-3 max-h-64 overflow-y-auto">
-              {overview?.alerts?.length > 0 ? (
-                overview.alerts.map((alert, index) => <AlertItem key={index} alert={alert} />)
-              ) : (
-                <p className="text-[var(--muted)] text-sm text-center py-4">暂无告警</p>
-              )}
-            </div>
-          </div>
+        {/* App Usage Donut Chart */}
+        <div className="card">
+          <h3 className="text-sm font-semibold text-[var(--muted)] uppercase tracking-wider mb-3">应用使用时长</h3>
+          <AppDonutChart data={overview?.topApps || []} />
         </div>
       </div>
+
+      {/* Bottom: Recent Alerts - full width */}
+      {overview?.alerts?.length > 0 && (
+        <div className="card">
+          <h3 className="text-sm font-semibold text-[var(--muted)] uppercase tracking-wider mb-3">最近告警</h3>
+          <div className="grid grid-cols-2 gap-3">
+            {overview.alerts.map((alert, index) => (
+              <AlertItem key={index} alert={alert} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

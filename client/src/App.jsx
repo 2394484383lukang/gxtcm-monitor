@@ -49,36 +49,32 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-[var(--card)] border-b border-[var(--border)] backdrop-blur-lg bg-opacity-80">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] flex items-center justify-center">
-                <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-[var(--text)]">GXTCM Monitor</h1>
-                {overview && (
-                  <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
-                    <div className="status-dot"></div>
-                    <span>监控中</span>
-                    <span>·</span>
-                    <span>最后更新: {overview.lastUpdate}</span>
-                  </div>
-                )}
-              </div>
+      {/* Header - compact single row */}
+      <header className="bg-[var(--card)] border-b border-[var(--border)]">
+        <div className="max-w-7xl mx-auto px-6 h-12 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-7 h-7 rounded-md bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] flex items-center justify-center">
+              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
             </div>
+            <h1 className="text-sm font-bold text-[var(--text)]">GXTCM Monitor</h1>
+            {overview && (
+              <div className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                <div className="status-dot"></div>
+                <span>监控中</span>
+                <span>·</span>
+                <span>{overview.lastUpdate}</span>
+              </div>
+            )}
           </div>
 
-          {/* Tab Navigation */}
-          <div className="tabs mt-4">
+          {/* Tab Navigation - inline right */}
+          <div className="tabs compact">
             {TABS.map(tab => (
               <button
                 key={tab.id}
-                className={`tab ${activeTab === tab.id ? 'active' : ''}`}
+                className={`tab compact ${activeTab === tab.id ? 'active' : ''}`}
                 onClick={() => setActiveTab(tab.id)}
               >
                 {tab.label}
@@ -89,7 +85,7 @@ function App() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-6">
+      <main className="max-w-7xl mx-auto px-6 py-5">
         {renderTab()}
       </main>
     </div>
