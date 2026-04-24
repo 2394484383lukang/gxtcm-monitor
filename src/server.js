@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const { execSync } = require('child_process');
 const {
   queryEvents, getEventById, getStats,
   queryActivities, getActivitiesDates, getActivitiesApps,
@@ -9,16 +10,155 @@ const {
 const { WATCH_PATH } = require('./watcher');
 const resource = require('./parsers/resource');
 
+const ICON_CACHE_DIR = path.join(__dirname, '..', 'data', 'icons');
+
+// Cache: appName(lowercase) → { instPath, iconFile }
+let _appIconCache = null;
+
+function buildAppIconMapping() {
+  if (_appIconCache) return _appIconCache;
+  const cache = getScanCache('software');
+  if (!cache || !cache.data) { _appIconCache = {}; return _appIconCache; }
+
+  const mapping = {};
+  // Collect all app paths first
+  const allApps = [];
+  for (const app of cache.data) {
+    const info = { instPath: app.instPath, iconFile: app.iconFile };
+    if (app.name) mapping[app.name.toLowerCase()] = info;
+    if (app.instPath) {
+      const dirName = path.basename(app.instPath, '.app').toLowerCase();
+      if (!mapping[dirName]) mapping[dirName] = info;
+    }
+    if (app.instPath) allApps.push(info);
+  }
+
+  // Scan Utilities subfolder
+  for (const extra of ['/System/Applications/Utilities', '/Applications/Utilities']) {
+    try {
+      for (const entry of fs.readdirSync(extra)) {
+        if (!entry.endsWith('.app')) continue;
+        const appPath = path.join(extra, entry);
+        const info = { instPath: appPath, iconFile: null };
+        const dirName = path.basename(appPath, '.app').toLowerCase();
+        if (!mapping[dirName]) mapping[dirName] = info;
+        allApps.push(info);
+      }
+    } catch { /* ignore */ }
+  }
+
+  // Run mdls for all apps to get localized display names
+  for (const info of allApps) {
+    if (!info.instPath || !fs.existsSync(info.instPath)) continue;
+    try {
+      const result = execSync(`mdls -name kMDItemDisplayName "${info.instPath}"`, {
+        encoding: 'utf-8', timeout: 3000,
+      });
+      const m = result.match(/kMDItemDisplayName\s*=\s*"(.+?)"/);
+      if (m && m[1] && !mapping[m[1].toLowerCase()]) {
+        mapping[m[1].toLowerCase()] = info;
+      }
+    } catch { /* ignore */ }
+  }
+
+  _appIconCache = mapping;
+  return _appIconCache;
+}
+
+function convertIcon(iconPath, cacheFile) {
+  if (!fs.existsSync(ICON_CACHE_DIR)) {
+    fs.mkdirSync(ICON_CACHE_DIR, { recursive: true });
+  }
+  execSync(`sips -s format png --resampleWidth 128 "${iconPath}" --out "${cacheFile}" 2>/dev/null`, {
+    stdio: 'ignore',
+  });
+}
+
+function findIconFile(appInfo) {
+  // iconFile may be a full absolute path already
+  if (appInfo.iconFile && fs.existsSync(appInfo.iconFile)) {
+    return appInfo.iconFile;
+  }
+
+  // Try treating iconFile as a filename relative to Resources
+  const resourcesDir = path.join(appInfo.instPath, 'Contents', 'Resources');
+  if (appInfo.iconFile) {
+    const basename = path.basename(appInfo.iconFile);
+    const fullPath = path.join(resourcesDir, basename);
+    if (fs.existsSync(fullPath)) return fullPath;
+    for (const ext of ['.icns', '.tiff', '.png']) {
+      const p = path.join(resourcesDir, basename + ext);
+      if (fs.existsSync(p)) return p;
+    }
+  }
+
+  if (!fs.existsSync(resourcesDir)) return null;
+
+  // Fallback: look for common icon filenames
+  for (const name of ['AppIcon.icns', 'app.icns', 'icon.icns', 'appicon.icns']) {
+    const p = path.join(resourcesDir, name);
+    if (fs.existsSync(p)) return p;
+  }
+
+  // Last resort: find any .icns file in Resources matching the bundle name
+  const bundleName = path.basename(appInfo.instPath, '.app');
+  try {
+    const files = fs.readdirSync(resourcesDir);
+    const match = files.find(f => f.toLowerCase() === `${bundleName.toLowerCase()}.icns`);
+    if (match) return path.join(resourcesDir, match);
+    // Try first .icns file
+    const firstIcns = files.find(f => f.endsWith('.icns'));
+    if (firstIcns) return path.join(resourcesDir, firstIcns);
+  } catch { /* ignore */ }
+
+  return null;
+}
+
 function createServer() {
   const app = express();
 
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
   // Overview
+  app.get('/api/app-icon/:appName', (req, res) => {
+    try {
+      const appName = decodeURIComponent(req.params.appName).toLowerCase();
+      const mapping = buildAppIconMapping();
+      const appInfo = mapping[appName];
+
+      if (!appInfo || !appInfo.instPath) {
+        return res.status(404).send('Not found');
+      }
+
+      // Check PNG cache
+      const cacheFile = path.join(ICON_CACHE_DIR, `${appName.replace(/[^a-z0-9\u4e00-\u9fff]/g, '_')}.png`);
+      if (fs.existsSync(cacheFile)) {
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return fs.createReadStream(cacheFile).pipe(res);
+      }
+
+      // Find and convert icon
+      const iconPath = findIconFile(appInfo);
+      if (!iconPath) {
+        return res.status(404).send('No icon');
+      }
+
+      convertIcon(iconPath, cacheFile);
+
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      fs.createReadStream(cacheFile).pipe(res);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
   app.get('/api/overview', (req, res) => {
     try {
       // Get today's activities
-      const today = new Date().toISOString().split('T')[0];
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const activities = queryActivities({ date: today });
 
       // Calculate active time

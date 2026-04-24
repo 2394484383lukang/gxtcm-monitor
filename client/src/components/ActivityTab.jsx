@@ -7,6 +7,7 @@ import {
 import { api } from '../api';
 import { getAppColor, formatDuration, formatTimeOfDay } from '../constants';
 import MiniHeatmap from './charts/MiniHeatmap';
+import AppIcon from './AppIcon';
 
 const SENSITIVE_KEYWORDS = ['ssh', 'password', 'remote', 'root@', 'sudo', 'passwd'];
 
@@ -169,7 +170,7 @@ function ActivityTab() {
                 fontWeight: selectedApp === app ? 500 : 400,
               }}
             >
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: getAppColor(app) }} />
+              <AppIcon name={app} size={16} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{app}</span>
             </div>
           ))}
@@ -245,7 +246,7 @@ function ActivityTab() {
                               <span>{activity.time}</span>
                               <span>·</span>
                               <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                <div style={{ width: 6, height: 6, borderRadius: '50%', background: getAppColor(activity.app) }} />
+                                <AppIcon name={activity.app} size={14} />
                                 {activity.app}
                               </span>
                               <span>·</span>

@@ -8,6 +8,7 @@ import {
   AppstoreOutlined,
 } from '@ant-design/icons';
 import { api } from '../api';
+import AppIcon from './AppIcon';
 
 const SUB_TABS = [
   { id: 'software', label: '已安装软件', icon: <AppstoreOutlined /> },
@@ -101,15 +102,6 @@ function AssetTab() {
     return matchesSearch && matchesCategory;
   });
 
-  const getAvatarColor = (name) => {
-    const colors = ['#e94560', '#6c5ce7', '#00d68f', '#ffaa00', '#0095ff'];
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-      hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return colors[Math.abs(hash) % colors.length];
-  };
-
   const softwareColumns = [
     {
       title: '软件',
@@ -117,23 +109,7 @@ function AssetTab() {
       key: 'name',
       render: (text) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 8,
-              background: getAvatarColor(text || ''),
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff',
-              fontWeight: 600,
-              fontSize: 14,
-              flexShrink: 0,
-            }}
-          >
-            {(text || '?').charAt(0).toUpperCase()}
-          </div>
+          <AppIcon name={text} size={32} style={{ borderRadius: 8 }} />
           <span style={{ fontWeight: 500 }}>{text}</span>
         </div>
       ),
