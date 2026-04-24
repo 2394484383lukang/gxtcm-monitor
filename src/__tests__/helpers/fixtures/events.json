@@ -1,0 +1,6 @@
+[
+  { "timestamp": "2026-04-24T09:00:00Z", "event_type": "add", "file_path": "logs/app.log", "file_size": 1024, "file_ext": ".log", "is_image": false, "content_hash": "abc123" },
+  { "timestamp": "2026-04-24T10:00:00Z", "event_type": "change", "file_path": "images/screen.png", "file_size": 2048, "file_ext": ".png", "is_image": true, "content_hash": "def456" },
+  { "timestamp": "2026-04-24T11:00:00Z", "event_type": "unlink", "file_path": "temp/cache.tmp", "file_size": null, "file_ext": ".tmp", "is_image": false, "content_hash": null },
+  { "timestamp": "2026-04-23T09:00:00Z", "event_type": "add", "file_path": "data/config.json", "file_size": 512, "file_ext": ".json", "is_image": false, "content_hash": "ghi789" }
+]

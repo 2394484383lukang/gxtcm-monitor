@@ -1,0 +1,10 @@
+[
+  { "date": "2026-04-24", "time": "09:00", "app": "code", "title": "Visual Studio Code", "duration": 3600, "state": 0 },
+  { "date": "2026-04-24", "time": "10:00", "app": "chrome", "title": "Chrome - GitHub", "duration": 1800, "state": 1 },
+  { "date": "2026-04-24", "time": "11:00", "app": "terminal", "title": "Terminal - ssh dev", "duration": 600, "state": 0 },
+  { "date": "2026-04-24", "time": "12:00", "app": "finder", "title": "Finder", "duration": 300, "state": 2 },
+  { "date": "2026-04-24", "time": "13:00", "app": "lockscreen", "title": "Locked", "duration": 900, "state": 3 },
+  { "date": "2026-04-23", "time": "09:00", "app": "code", "title": "Visual Studio Code", "duration": 7200, "state": 0 },
+  { "date": "2026-04-23", "time": "11:00", "app": "chrome", "title": "Chrome - remote desktop", "duration": 1200, "state": 1 },
+  { "date": "2026-04-23", "time": "12:00", "app": "memory tool", "title": "内存用量高 alert", "duration": 500, "state": 0 }
+]

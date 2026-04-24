@@ -1,0 +1,34 @@
+[
+  {
+    "key": "software",
+    "data": [
+      { "name": "Visual Studio Code", "bundleId": "com.microsoft.VSCode", "version": "1.90.0", "instPath": "/Applications/VSCode.app", "iconFile": "vscode.png", "isSystem": false, "unique": "vscode" },
+      { "name": "Terminal", "bundleId": "com.apple.Terminal", "version": "1.0", "instPath": "/System/Applications/Utilities/Terminal.app", "iconFile": "terminal.png", "isSystem": true, "unique": "terminal" }
+    ]
+  },
+  {
+    "key": "peers",
+    "data": [
+      { "id": "device1", "ip": "192.168.1.100", "mac": "AA:BB:CC:DD:EE:FF" },
+      { "id": "device2", "ip": "192.168.1.101", "mac": "11:22:33:44:55:66" }
+    ]
+  },
+  {
+    "key": "security",
+    "data": {
+      "weakPasswords": "No weak passwords found",
+      "antiRansomware": "Enabled",
+      "appUrlClasses": null,
+      "customAppstore": null,
+      "licLimit": "100",
+      "whitePaths": ["/Users", "/tmp"]
+    }
+  },
+  {
+    "key": "screens",
+    "data": [
+      { "date": "2026-04-24", "sessionId": "20260424090000", "time": "09:00:00", "jpg": "/usr/local/.gxtcm/largefile/1.jpg", "mp4": "/usr/local/.gxtcm/largefile/1.mp4", "jpgSize": 50000, "mp4Size": 2000000, "path": "/usr/local/.gxtcm/largefile/cacheableData/2026-04-24/screen_record/20260424090000" },
+      { "date": "2026-04-23", "sessionId": "20260423100000", "time": "10:00:00", "jpg": null, "mp4": "/usr/local/.gxtcm/largefile/2.mp4", "jpgSize": 0, "mp4Size": 1500000, "path": "/usr/local/.gxtcm/largefile/cacheableData/2026-04-23/screen_record/20260423100000" }
+    ]
+  }
+]
