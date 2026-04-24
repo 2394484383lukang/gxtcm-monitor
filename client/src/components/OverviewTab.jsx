@@ -107,11 +107,18 @@ function OverviewTab({ overview, loading }) {
   const loadHourlyData = async () => {
     try {
       const today = new Date().toISOString().split('T')[0];
-      const stats = await api.getActivityStats(today);
-      const hourly = Array.from({ length: 24 }, (_, i) => {
-        const count = Math.floor(Math.random() * 50); // Mock data
-        return { hour: i, count };
-      });
+      const activities = await api.getActivities({ date: today, limit: 9999 });
+      const hourCounts = {};
+      for (const a of activities) {
+        const h = parseInt((a.time || '').split(':')[0]);
+        if (!isNaN(h) && h >= 0 && h < 24) {
+          hourCounts[h] = (hourCounts[h] || 0) + 1;
+        }
+      }
+      const hourly = Array.from({ length: 24 }, (_, i) => ({
+        hour: i,
+        count: hourCounts[i] || 0,
+      }));
       setHourlyData(hourly);
     } catch (error) {
       console.error('Failed to load hourly data:', error);

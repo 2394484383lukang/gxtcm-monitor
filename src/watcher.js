@@ -76,10 +76,23 @@ function handleDataChange(filePath) {
 }
 
 function startWatcher() {
-  const watcher = chokidar.watch(WATCH_PATH, {
+  // Only watch key subdirectories — .gxtcm has thousands of icon/projone files
+  const watchPaths = [
+    `${WATCH_PATH}/tcmuih/actinfo`,
+    `${WATCH_PATH}/cache`,
+    `${WATCH_PATH}/kvstore`,
+    `${WATCH_PATH}/largefile/cacheableData`,
+  ];
+
+  const watcher = chokidar.watch(watchPaths, {
     ignoreInitial: true,
     persistent: true,
     depth: 10,
+    ignored: [
+      '**/app_icons/**',
+      '**/projone/**',
+      '**/screen_history/**',
+    ],
     awaitWriteFinish: {
       stabilityThreshold: 500,
       pollInterval: 100,

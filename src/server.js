@@ -59,17 +59,31 @@ function createServer() {
 
       // Generate alerts
       const alerts = [];
+      const seenAlerts = new Set();
 
       // Check SSH/Remote keywords
       activities.forEach(act => {
-        if (act.title && act.title.toLowerCase().includes('ssh')) {
-          alerts.push({ type: 'warning', text: `SSH 连接: ${act.title}`, time: act.time, icon: 'red' });
+        const t = (act.title || '').toLowerCase();
+        if (t.includes('ssh')) {
+          const key = `ssh:${act.time}`;
+          if (!seenAlerts.has(key)) {
+            seenAlerts.add(key);
+            alerts.push({ type: 'warning', text: `SSH 连接: ${act.title}`, time: act.time, icon: 'red' });
+          }
         }
-        if (act.title && act.title.toLowerCase().includes('remote')) {
-          alerts.push({ type: 'warning', text: `远程访问: ${act.title}`, time: act.time, icon: 'red' });
+        if (t.includes('remote')) {
+          const key = `remote:${act.time}`;
+          if (!seenAlerts.has(key)) {
+            seenAlerts.add(key);
+            alerts.push({ type: 'warning', text: `远程访问: ${act.title}`, time: act.time, icon: 'red' });
+          }
         }
-        if (act.title && (act.title.includes('内存用量高') || act.title.toLowerCase().includes('memory'))) {
-          alerts.push({ type: 'info', text: `高内存: ${act.title}`, time: act.time, icon: 'blue' });
+        if (act.title && (act.title.includes('内存用量高') || t.includes('memory'))) {
+          const key = `memory:${act.time}`;
+          if (!seenAlerts.has(key)) {
+            seenAlerts.add(key);
+            alerts.push({ type: 'info', text: `高内存: ${act.title}`, time: act.time, icon: 'blue' });
+          }
         }
       });
 

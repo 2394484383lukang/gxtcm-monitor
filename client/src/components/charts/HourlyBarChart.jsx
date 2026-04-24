@@ -1,4 +1,5 @@
 import ReactECharts from 'echarts-for-react';
+import * as echarts from 'echarts';
 
 export default function HourlyBarChart({ data = [] }) {
   const currentHour = new Date().getHours();
