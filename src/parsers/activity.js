@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { insertActivity } = require('../db');
+const { insertActivity, clearActivities } = require('../db');
 
 const ACTINFO_DIR = '/usr/local/.gxtcm/tcmuih/actinfo';
 
@@ -27,6 +27,7 @@ function parseActivityFile(filePath) {
 
 function parseAll() {
   if (!fs.existsSync(ACTINFO_DIR)) return 0;
+  clearActivities();
   const files = fs.readdirSync(ACTINFO_DIR).filter(f => f.match(/^\d{4}-\d{2}-\d{2}$/));
   let count = 0;
   for (const file of files) {

@@ -137,7 +137,7 @@ function insertActivity(act) {
   return stmt.run(act.date, act.time, act.app, act.title, act.duration, act.state);
 }
 
-function queryActivities({ date, app, limit = 200 } = {}) {
+function queryActivities({ date, app, limit = 9999 } = {}) {
   let sql = 'SELECT * FROM activities WHERE 1=1';
   const params = [];
   if (date) { sql += ' AND date = ?'; params.push(date); }

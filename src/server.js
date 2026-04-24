@@ -63,35 +63,35 @@ function createServer() {
       // Check SSH/Remote keywords
       activities.forEach(act => {
         if (act.title && act.title.toLowerCase().includes('ssh')) {
-          alerts.push({ type: 'warning', message: 'SSH access detected' });
+          alerts.push({ type: 'warning', text: `SSH 连接: ${act.title}`, time: act.time, icon: 'red' });
         }
         if (act.title && act.title.toLowerCase().includes('remote')) {
-          alerts.push({ type: 'warning', message: 'Remote access detected' });
+          alerts.push({ type: 'warning', text: `远程访问: ${act.title}`, time: act.time, icon: 'red' });
         }
         if (act.title && (act.title.includes('内存用量高') || act.title.toLowerCase().includes('memory'))) {
-          alerts.push({ type: 'info', message: 'High memory usage detected' });
+          alerts.push({ type: 'info', text: `高内存: ${act.title}`, time: act.time, icon: 'blue' });
         }
       });
 
       // System alerts
-      if (deviceCount > 10) {
-        alerts.push({ type: 'warning', message: `${deviceCount} devices connected` });
+      if (deviceCount > 0) {
+        alerts.push({ type: 'info', text: `局域网发现 ${deviceCount} 台设备`, time: '', icon: 'orange' });
       }
-      if (appCount > 20) {
-        alerts.push({ type: 'info', message: `${appCount} applications detected` });
+      if (appCount > 0) {
+        alerts.push({ type: 'info', text: `已记录 ${appCount} 个已安装应用`, time: '', icon: 'green' });
       }
 
       res.json({
-        today: today,
-        activeTime: Math.round(activeTime / 1000 / 60), // minutes
-        afkTime: Math.round(afkTime / 1000 / 60),
-        lockTime: Math.round(lockTime / 1000 / 60),
+        todayActivityCount: activities.length,
+        activeTime: Math.round(activeTime),
+        afkTime: Math.round(afkTime),
+        lockTime: Math.round(lockTime),
         screenCount,
         deviceCount,
         appCount,
         topApps,
-        alerts,
-        lastUpdate: new Date().toISOString(),
+        alerts: alerts.slice(0, 10),
+        lastUpdate: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
       });
     } catch (err) {
       res.status(500).json({ error: err.message });
