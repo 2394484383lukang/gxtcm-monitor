@@ -6,8 +6,11 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:4100',
-    }
+      '/api': {
+        target: 'http://localhost:4100',
+        timeout: 30000,
+      },
+    },
   },
   build: {
     outDir: '../public',

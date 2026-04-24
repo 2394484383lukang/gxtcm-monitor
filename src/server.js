@@ -261,6 +261,7 @@ function createServer() {
       }
 
       const ext = path.extname(filePath).toLowerCase();
+      const stat = fs.statSync(filePath);
       const mimeMap = {
         '.png': 'image/png',
         '.jpg': 'image/jpeg',
@@ -271,9 +272,15 @@ function createServer() {
       };
 
       res.setHeader('Content-Type', mimeMap[ext] || 'application/octet-stream');
-      fs.createReadStream(filePath).pipe(res);
+      res.setHeader('Content-Length', stat.size);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+
+      const stream = fs.createReadStream(filePath);
+      stream.on('error', () => { if (!res.headersSent) res.status(500).end(); });
+      stream.pipe(res);
+      req.on('close', () => stream.destroy());
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      if (!res.headersSent) res.status(500).json({ error: err.message });
     }
   });
 
