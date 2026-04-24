@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Tabs, Card, Row, Col, Image, Spin, List, message } from 'antd';
+import { Tabs, Card, Row, Col, Image, Spin, Modal, message } from 'antd';
 import {
   CameraOutlined,
   FileTextOutlined,
@@ -32,7 +32,9 @@ function ScreenTab() {
   const [screens, setScreens] = useState([]);
   const [events, setEvents] = useState([]);
   const [selectedDate, setSelectedDate] = useState('');
+  const [selectedType, setSelectedType] = useState('image'); // 'image' | 'video'
   const [loading, setLoading] = useState(true);
+  const [videoModal, setVideoModal] = useState({ open: false, url: '', title: '' });
 
   const loadScreenDates = useCallback(async () => {
     try {
@@ -112,38 +114,72 @@ function ScreenTab() {
     }
 
     if (activeSubTab === 'screenshot') {
-      const images = screens.filter(s => s.jpg);
-      const videos = screens.filter(s => s.mp4);
+      const images = screens.filter(s => s.jpg).reverse();
+      const videos = screens.filter(s => s.mp4).reverse();
 
       return (
         <Row gutter={16}>
           {/* Sidebar - Dates */}
           <Col span={5}>
             <Card title="日期" size="small" style={{ marginBottom: 0 }} styles={{ body: { padding: '4px 8px', maxHeight: 'calc(100vh - 280px)', overflow: 'auto' } }}>
-              {dates.map(item => (
-                <div
-                  key={item.date}
-                  onClick={() => setSelectedDate(item.date)}
-                  style={{
-                    padding: '8px 12px',
-                    borderRadius: 6,
-                    cursor: 'pointer',
-                    fontSize: 13,
-                    marginBottom: 2,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    background: selectedDate === item.date ? 'rgba(233, 69, 96, 0.1)' : 'transparent',
-                    borderLeft: selectedDate === item.date ? '3px solid #e94560' : '3px solid transparent',
-                    color: selectedDate === item.date ? '#e94560' : '#8a8f98',
-                    fontWeight: selectedDate === item.date ? 500 : 400,
-                    transition: 'all 0.15s',
-                  }}
-                >
-                  <span>{item.date}</span>
-                  <span style={{ fontSize: 11, opacity: 0.6 }}>{item.count}</span>
-                </div>
-              ))}
+              {dates.map(item => {
+                const isActive = selectedDate === item.date;
+                return (
+                  <div key={item.date}>
+                    <div
+                      onClick={() => {
+                        if (selectedDate === item.date) return;
+                        setSelectedDate(item.date);
+                        setSelectedType('image');
+                      }}
+                      style={{
+                        padding: '8px 12px',
+                        borderRadius: 6,
+                        cursor: 'pointer',
+                        fontSize: 13,
+                        marginBottom: 2,
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        background: isActive ? 'rgba(233, 69, 96, 0.1)' : 'transparent',
+                        borderLeft: isActive ? '3px solid #e94560' : '3px solid transparent',
+                        color: isActive ? '#e94560' : '#8a8f98',
+                        fontWeight: isActive ? 500 : 400,
+                        transition: 'all 0.15s',
+                      }}
+                    >
+                      <span>{item.date}</span>
+                      <span style={{ fontSize: 11, opacity: 0.6 }}>{item.count}</span>
+                    </div>
+                    {isActive && (
+                      <div style={{ paddingLeft: 16 }}>
+                        {[
+                          { key: 'image', label: '截图' },
+                          { key: 'video', label: '录像' },
+                        ].map(sub => (
+                          <div
+                            key={sub.key}
+                            onClick={() => setSelectedType(sub.key)}
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: 4,
+                              cursor: 'pointer',
+                              fontSize: 12,
+                              marginBottom: 1,
+                              color: selectedType === sub.key ? '#e94560' : '#8a8f98',
+                              background: selectedType === sub.key ? 'rgba(233, 69, 96, 0.08)' : 'transparent',
+                              fontWeight: selectedType === sub.key ? 500 : 400,
+                              transition: 'all 0.15s',
+                            }}
+                          >
+                            {sub.label}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </Card>
           </Col>
 
@@ -151,14 +187,14 @@ function ScreenTab() {
           <Col span={19}>
             <Card
               title={selectedDate || '选择日期'}
-              extra={<span style={{ color: '#8a8f98', fontSize: 13 }}>共 {screens.length} 个截图</span>}
+              extra={<span style={{ color: '#8a8f98', fontSize: 13 }}>共 {selectedType === 'image' ? images.length : videos.length} 个{selectedType === 'image' ? '截图' : '录像'}</span>}
               size="small"
               style={{ marginBottom: 16 }}
             />
 
             {/* Image Grid */}
-            {images.length > 0 && (
-              <Row gutter={[12, 12]} style={{ marginBottom: 24 }}>
+            {selectedType === 'image' && images.length > 0 && (
+              <Row gutter={[12, 12]}>
                 {images.map(screen => (
                   <Col span={6} key={screen.path}>
                     <Card
@@ -166,11 +202,14 @@ function ScreenTab() {
                       hoverable
                       styles={{ body: { padding: 0 } }}
                       cover={
-                        <img
+                        <Image
                           src={api.getScreenFile(screen.jpg)}
                           alt={`Screenshot at ${screen.time}`}
                           style={{ height: 120, objectFit: 'cover', display: 'block' }}
                           loading="lazy"
+                          preview={{
+                            mask: '点击查看',
+                          }}
                         />
                       }
                     >
@@ -182,40 +221,46 @@ function ScreenTab() {
             )}
 
             {/* Videos */}
-            {videos.length > 0 && (
-              <>
-                <h4 style={{ marginBottom: 12, color: '#e4e6eb' }}>录像</h4>
-                <Row gutter={[12, 12]}>
-                  {videos.map(screen => (
-                    <Col span={12} key={screen.path}>
-                      <Card size="small" hoverable>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                          <div
-                            style={{
-                              width: 52,
-                              height: 52,
-                              borderRadius: 8,
-                              background: '#0f1117',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <PlayCircleOutlined style={{ fontSize: 28, color: '#e94560' }} />
-                          </div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontWeight: 500 }}>{screen.time}</div>
-                            <div style={{ fontSize: 12, color: '#8a8f98', marginTop: 4 }}>
-                              大小: {formatFileSize(screen.mp4Size || 0)}
-                            </div>
+            {selectedType === 'video' && videos.length > 0 && (
+              <Row gutter={[12, 12]}>
+                {videos.map(screen => (
+                  <Col span={12} key={screen.path}>
+                    <Card
+                      size="small"
+                      hoverable
+                      onClick={() => setVideoModal({
+                        open: true,
+                        url: api.getScreenFile(screen.mp4),
+                        title: `录像 - ${screen.time}`,
+                      })}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                        <div
+                          style={{
+                            width: 52,
+                            height: 52,
+                            borderRadius: 8,
+                            background: '#0f1117',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <PlayCircleOutlined style={{ fontSize: 28, color: '#e94560' }} />
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontWeight: 500 }}>{screen.time}</div>
+                          <div style={{ fontSize: 12, color: '#8a8f98', marginTop: 4 }}>
+                            大小: {formatFileSize(screen.mp4Size || 0)}
                           </div>
                         </div>
-                      </Card>
-                    </Col>
-                  ))}
-                </Row>
-              </>
+                      </div>
+                    </Card>
+                  </Col>
+                ))}
+              </Row>
             )}
 
             {screens.length === 0 && (
@@ -238,27 +283,35 @@ function ScreenTab() {
           size="small"
         >
           <Row gutter={[12, 12]}>
-            {events.map(event => (
-              <Col span={12} key={event.id}>
-                <Card size="small" hoverable style={{ borderRadius: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                    <div style={{ marginTop: 2 }}>
-                      {EVENT_ICONS[event.type] || EVENT_ICONS.access}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 500, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {event.path || event.message}
+            {events.map(event => {
+              const evtType = event.event_type || event.type;
+              const evtPath = event.file_path || event.path || '';
+              const fileName = evtPath.split('/').pop();
+              return (
+                <Col span={12} key={event.id}>
+                  <Card size="small" hoverable style={{ borderRadius: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                      <div style={{ marginTop: 2 }}>
+                        {EVENT_ICONS[evtType] || EVENT_ICONS.access}
                       </div>
-                      <div style={{ fontSize: 12, color: '#8a8f98', display: 'flex', gap: 8 }}>
-                        <span>{event.type || '未知'}</span>
-                        <span>·</span>
-                        <span>{new Date(event.timestamp || event.date).toLocaleString('zh-CN')}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 500, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={evtPath}>
+                          {fileName || '未知文件'}
+                        </div>
+                        <div style={{ fontSize: 11, color: '#555', marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={evtPath}>
+                          {evtPath || '无路径'}
+                        </div>
+                        <div style={{ fontSize: 12, color: '#8a8f98', display: 'flex', gap: 8 }}>
+                          <span>{evtType || '未知'}</span>
+                          <span>·</span>
+                          <span>{new Date(event.timestamp || event.date).toLocaleString('zh-CN')}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </Card>
-              </Col>
-            ))}
+                  </Card>
+                </Col>
+              );
+            })}
           </Row>
           {events.length === 0 && (
             <div style={{ textAlign: 'center', padding: 64, color: '#8a8f98' }}>
@@ -280,6 +333,22 @@ function ScreenTab() {
         style={{ marginBottom: 16 }}
       />
       {renderContent()}
+
+      <Modal
+        open={videoModal.open}
+        title={videoModal.title}
+        footer={null}
+        destroyOnHidden
+        width={800}
+        onCancel={() => setVideoModal({ open: false, url: '', title: '' })}
+      >
+        <video
+          src={videoModal.url}
+          controls
+          autoPlay
+          style={{ width: '100%', maxHeight: '70vh' }}
+        />
+      </Modal>
     </div>
   );
 }

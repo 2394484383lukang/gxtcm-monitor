@@ -67,7 +67,8 @@ npm run lint:fix             # ESLint 自动修复
 ### 前端
 
 - **共享常量**: 放 `constants.js`，避免跨组件重复（`APP_COLORS`、`formatDuration` 等）
-- **Ant Design 6**: Alert 用 `title` 不用 `message`；用 `styles={{ body, content }}` 不用 `bodyStyle`/`valueStyle`；`rowKey` 函数不传 index 参数
-- **空值防护**: 渲染数据加 `|| 0`、`?.`（尤其 `.toFixed()`、`.substring()` 调用）
+- **Ant Design 6**: Alert 用 `title` 不用 `message`；用 `styles={{ body, content }}` 不用 `bodyStyle`/`valueStyle`；`rowKey` 函数不传 index 参数；Modal 用 `destroyOnHidden` 不用 `destroyOnClose`
+- **空值防护**: 渲染数据加 `|| 0`、`?.`、`|| ''`（尤其 `.toFixed()`、`.substring()`、`.split()` 调用）
+- **数据库字段名**: 前端访问后端返回的数据库字段需用 snake_case（`event_type`、`file_path`、`file_size`），不要假设 camelCase
 - **错误反馈**: API 失败调用 `message.error()`，不要只 `console.error`
 - **数据刷新**: Tab 切换通过 refreshKey remount 子组件；资源 Tab `setInterval` 5s 刷新
