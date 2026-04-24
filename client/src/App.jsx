@@ -49,9 +49,12 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
-      {/* Header - compact single row */}
       <header className="bg-[var(--card)] border-b border-[var(--border)]">
-        <div className="max-w-7xl mx-auto px-6 h-12 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 h-12 flex items-center">
+          {/* Left spacer */}
+          <div className="flex-1"></div>
+
+          {/* Center: Title + Status */}
           <div className="flex items-center gap-3">
             <div className="w-7 h-7 rounded-md bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] flex items-center justify-center">
               <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -69,22 +72,23 @@ function App() {
             )}
           </div>
 
-          {/* Tab Navigation - inline right */}
-          <div className="tabs compact">
-            {TABS.map(tab => (
-              <button
-                key={tab.id}
-                className={`tab compact ${activeTab === tab.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
+          {/* Right: Tabs */}
+          <div className="flex-1 flex justify-end">
+            <div className="tabs compact">
+              {TABS.map(tab => (
+                <button
+                  key={tab.id}
+                  className={`tab compact ${activeTab === tab.id ? 'active' : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="max-w-7xl mx-auto px-6 py-5">
         {renderTab()}
       </main>
