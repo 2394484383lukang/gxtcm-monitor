@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const { insertEvent, getLastHash } = require('./db');
+const parsers = require('./parsers');
 
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.icns']);
 
@@ -59,6 +60,21 @@ function handleEvent(eventType, filePath) {
   });
 }
 
+function handleDataChange(filePath) {
+  if (filePath.includes('tcmuih/actinfo')) {
+    console.log('Activity file changed, re-parsing...');
+    parsers.activity.parseFile(filePath);
+  } else if (filePath.includes('cache/software_info.json')) {
+    parsers.software.parse();
+  } else if (filePath.includes('kvstore/peer_infos')) {
+    parsers.network.parse();
+  } else if (filePath.startsWith('/usr/local/.gxtcm/kvstore/')) {
+    parsers.security.parse();
+  } else if (filePath.includes('largefile/cacheableData')) {
+    parsers.screen.scan();
+  }
+}
+
 function startWatcher() {
   const watcher = chokidar.watch(WATCH_PATH, {
     ignoreInitial: true,
@@ -71,11 +87,11 @@ function startWatcher() {
   });
 
   watcher
-    .on('add', (path) => handleEvent('add', path))
-    .on('change', (path) => handleEvent('change', path))
-    .on('unlink', (path) => handleEvent('unlink', path))
-    .on('addDir', (path) => handleEvent('addDir', path))
-    .on('unlinkDir', (path) => handleEvent('unlinkDir', path))
+    .on('add', (p) => { handleEvent('add', p); handleDataChange(p); })
+    .on('change', (p) => { handleEvent('change', p); handleDataChange(p); })
+    .on('unlink', (p) => handleEvent('unlink', p))
+    .on('addDir', (p) => handleEvent('addDir', p))
+    .on('unlinkDir', (p) => handleEvent('unlinkDir', p))
     .on('error', (error) => console.error('Watcher error:', error))
     .on('ready', () => console.log(`Watching: ${WATCH_PATH}`));
 

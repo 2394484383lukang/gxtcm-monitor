@@ -163,9 +163,10 @@ function getActivitiesApps(date) {
 
 function setScanCache(key, data) {
   const json = typeof data === 'string' ? data : JSON.stringify(data);
+  const now = new Date().toISOString();
   getDb().prepare(
-    'INSERT OR REPLACE INTO scan_cache (key, data, updated_at) VALUES (?, ?, datetime("now"))'
-  ).run(key, json);
+    'INSERT OR REPLACE INTO scan_cache (key, data, updated_at) VALUES (?, ?, ?)'
+  ).run(key, json, now);
 }
 
 function getScanCache(key) {

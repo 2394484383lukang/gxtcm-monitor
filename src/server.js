@@ -1,14 +1,269 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
-const { queryEvents, getEventById, getStats } = require('./db');
+const {
+  queryEvents, getEventById, getStats,
+  queryActivities, getActivitiesDates, getActivitiesApps,
+  getScanCache,
+} = require('./db');
 const { WATCH_PATH } = require('./watcher');
+const resource = require('./parsers/resource');
 
 function createServer() {
   const app = express();
 
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
+  // Overview
+  app.get('/api/overview', (req, res) => {
+    try {
+      // Get today's activities
+      const today = new Date().toISOString().split('T')[0];
+      const activities = queryActivities({ date: today });
+
+      // Calculate active time
+      let activeTime = 0;
+      let afkTime = 0;
+      let lockTime = 0;
+      const appTimes = {};
+
+      activities.forEach(act => {
+        if (act.duration) {
+          if (act.state === 1) activeTime += act.duration;
+          else if (act.state === 2) afkTime += act.duration;
+          else if (act.state === 3) lockTime += act.duration;
+
+          if (appTimes[act.app]) appTimes[act.app] += act.duration;
+          else appTimes[act.app] = act.duration;
+        }
+      });
+
+      // Get screens count
+      const screensCache = getScanCache('screens');
+      const screens = screensCache ? screensCache.data : [];
+      const screenCount = today ? screens.filter(s => s.date === today).length : screens.length;
+
+      // Get devices count
+      const peersCache = getScanCache('peers');
+      const deviceCount = peersCache ? peersCache.data.length : 0;
+
+      // Get apps count
+      const appsCache = getScanCache('software');
+      const appCount = appsCache ? appsCache.data.length : 0;
+
+      // Get top apps by duration
+      const topApps = Object.entries(appTimes)
+        .sort(([,a], [,b]) => b - a)
+        .slice(0, 5)
+        .map(([app, duration]) => ({ app, duration: Math.round(duration) }));
+
+      // Generate alerts
+      const alerts = [];
+
+      // Check SSH/Remote keywords
+      activities.forEach(act => {
+        if (act.title && act.title.toLowerCase().includes('ssh')) {
+          alerts.push({ type: 'warning', message: 'SSH access detected' });
+        }
+        if (act.title && act.title.toLowerCase().includes('remote')) {
+          alerts.push({ type: 'warning', message: 'Remote access detected' });
+        }
+        if (act.title && (act.title.includes('内存用量高') || act.title.toLowerCase().includes('memory'))) {
+          alerts.push({ type: 'info', message: 'High memory usage detected' });
+        }
+      });
+
+      // System alerts
+      if (deviceCount > 10) {
+        alerts.push({ type: 'warning', message: `${deviceCount} devices connected` });
+      }
+      if (appCount > 20) {
+        alerts.push({ type: 'info', message: `${appCount} applications detected` });
+      }
+
+      res.json({
+        today: today,
+        activeTime: Math.round(activeTime / 1000 / 60), // minutes
+        afkTime: Math.round(afkTime / 1000 / 60),
+        lockTime: Math.round(lockTime / 1000 / 60),
+        screenCount,
+        deviceCount,
+        appCount,
+        topApps,
+        alerts,
+        lastUpdate: new Date().toISOString(),
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Activity Log
+  app.get('/api/activities', (req, res) => {
+    try {
+      const { date, app } = req.query;
+      const result = queryActivities({ date, app });
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/activities/dates', (req, res) => {
+    try {
+      res.json(getActivitiesDates());
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/activities/apps', (req, res) => {
+    try {
+      const { date } = req.query;
+      res.json(getActivitiesApps(date));
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/activities/stats', (req, res) => {
+    try {
+      const { date } = req.query;
+      const activities = queryActivities({ date });
+
+      let activeTime = 0;
+      let afkTime = 0;
+      let lockTime = 0;
+      const appTimes = {};
+      const totalCount = activities.length;
+
+      activities.forEach(act => {
+        if (act.duration) {
+          if (act.state === 1) activeTime += act.duration;
+          else if (act.state === 2) afkTime += act.duration;
+          else if (act.state === 3) lockTime += act.duration;
+
+          if (appTimes[act.app]) appTimes[act.app] += act.duration;
+          else appTimes[act.app] = act.duration;
+        }
+      });
+
+      res.json({
+        activeTime: Math.round(activeTime / 1000 / 60), // minutes
+        afkTime: Math.round(afkTime / 1000 / 60),
+        lockTime: Math.round(lockTime / 1000 / 60),
+        appTimes: Object.fromEntries(
+          Object.entries(appTimes).map(([app, duration]) => [app, Math.round(duration / 1000 / 60)])
+        ),
+        totalCount,
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Asset/Security
+  app.get('/api/software', (req, res) => {
+    try {
+      const cache = getScanCache('software');
+      res.json(cache ? cache.data : []);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/peers', (req, res) => {
+    try {
+      const cache = getScanCache('peers');
+      res.json(cache ? cache.data : []);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/security', (req, res) => {
+    try {
+      const cache = getScanCache('security');
+      res.json(cache ? cache.data : []);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/resource', (req, res) => {
+    try {
+      res.json(resource.collect());
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Screens
+  app.get('/api/screens', (req, res) => {
+    try {
+      const { date } = req.query;
+      const cache = getScanCache('screens');
+      const screens = cache ? cache.data : [];
+
+      if (date) {
+        res.json(screens.filter(s => s.date === date));
+      } else {
+        res.json(screens);
+      }
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/screens/dates', (req, res) => {
+    try {
+      const cache = getScanCache('screens');
+      const screens = cache ? cache.data : [];
+      const dateCounts = {};
+
+      screens.forEach(s => {
+        dateCounts[s.date] = (dateCounts[s.date] || 0) + 1;
+      });
+
+      const dates = Object.entries(dateCounts)
+        .map(([date, count]) => ({ date, count }))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      res.json(dates);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/screen-file', (req, res) => {
+    try {
+      const { path: filePath } = req.query;
+      if (!filePath || !filePath.startsWith('/usr/local/.gxtcm/largefile/')) {
+        return res.status(403).send('Forbidden');
+      }
+
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).send('File not found');
+      }
+
+      const ext = path.extname(filePath).toLowerCase();
+      const mimeMap = {
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.gif': 'image/gif',
+        '.mp4': 'video/mp4',
+        '.mov': 'video/quicktime',
+      };
+
+      res.setHeader('Content-Type', mimeMap[ext] || 'application/octet-stream');
+      fs.createReadStream(filePath).pipe(res);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Existing endpoints
   app.get('/api/events', (req, res) => {
     const { page, limit, type, search, dateFrom, dateTo } = req.query;
     try {
