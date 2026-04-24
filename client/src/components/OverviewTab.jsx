@@ -149,7 +149,7 @@ function OverviewTab({ overview, loading }) {
   return (
     <div className="space-y-5">
       {/* Stat Cards */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-5">
         <StatCard
           title="今日活动"
           value={overview?.todayActivityCount || 0}
