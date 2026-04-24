@@ -28,6 +28,29 @@ function init() {
   db.exec(`CREATE INDEX IF NOT EXISTS idx_events_timestamp ON events(timestamp)`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_events_type ON events(event_type)`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_events_path ON events(file_path)`);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS activities (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      time TEXT NOT NULL,
+      app TEXT,
+      title TEXT,
+      duration INTEGER,
+      state INTEGER,
+      parsed_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_activities_date ON activities(date)`);
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_activities_app ON activities(app)`);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS scan_cache (
+      key TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
   return db;
 }
 
@@ -106,4 +129,58 @@ function getStats() {
   return { total, byType, byDate };
 }
 
-module.exports = { init, getDb, insertEvent, getLastHash, queryEvents, getEventById, getStats };
+function insertActivity(act) {
+  const stmt = getDb().prepare(`
+    INSERT OR IGNORE INTO activities (date, time, app, title, duration, state)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  return stmt.run(act.date, act.time, act.app, act.title, act.duration, act.state);
+}
+
+function queryActivities({ date, app, limit = 200 } = {}) {
+  let sql = 'SELECT * FROM activities WHERE 1=1';
+  const params = [];
+  if (date) { sql += ' AND date = ?'; params.push(date); }
+  if (app) { sql += ' AND app = ?'; params.push(app); }
+  sql += ' ORDER BY date DESC, time ASC LIMIT ?';
+  params.push(limit);
+  return getDb().prepare(sql).all(...params);
+}
+
+function getActivitiesDates() {
+  return getDb().prepare(
+    'SELECT DISTINCT date FROM activities ORDER BY date DESC'
+  ).all().map(r => r.date);
+}
+
+function getActivitiesApps(date) {
+  const sql = date
+    ? 'SELECT DISTINCT app FROM activities WHERE date = ? ORDER BY app'
+    : 'SELECT DISTINCT app FROM activities ORDER BY app';
+  const params = date ? [date] : [];
+  return getDb().prepare(sql).all(...params).map(r => r.app);
+}
+
+function setScanCache(key, data) {
+  const json = typeof data === 'string' ? data : JSON.stringify(data);
+  getDb().prepare(
+    'INSERT OR REPLACE INTO scan_cache (key, data, updated_at) VALUES (?, ?, datetime("now"))'
+  ).run(key, json);
+}
+
+function getScanCache(key) {
+  const row = getDb().prepare('SELECT data, updated_at FROM scan_cache WHERE key = ?').get(key);
+  if (!row) return null;
+  try { return { data: JSON.parse(row.data), updated_at: row.updated_at }; }
+  catch { return { data: row.data, updated_at: row.updated_at }; }
+}
+
+function clearActivities() {
+  getDb().prepare('DELETE FROM activities').run();
+}
+
+module.exports = {
+  init, getDb, insertEvent, getLastHash, queryEvents, getEventById, getStats,
+  insertActivity, queryActivities, getActivitiesDates, getActivitiesApps,
+  setScanCache, getScanCache, clearActivities
+};
