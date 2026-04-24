@@ -4,12 +4,12 @@ const { setScanCache } = require('../db');
 
 const BASE_DIR = '/usr/local/.gxtcm/largefile/cacheableData';
 
-function buildRecord(day, session, files) {
+function buildRecord(day, session, files, sessionPath = '') {
   const record = {
     date: day,
     sessionId: session,
     time: session.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$4:$5:$6'),
-    jpg: null, mp4: null, jpgSize: 0, mp4Size: 0, path: '',
+    jpg: null, mp4: null, jpgSize: 0, mp4Size: 0, path: sessionPath,
   };
   for (const f of files) {
     if (f.name.endsWith('.jpg')) { record.jpg = f.path; record.jpgSize = f.size; }
@@ -33,19 +33,12 @@ function scan() {
     });
     for (const session of sessions) {
       const sessionPath = path.join(recDir, session);
-      const files = fs.readdirSync(sessionPath);
-      const record = {
-        date: day,
-        sessionId: session,
-        time: session.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$4:$5:$6'),
-        jpg: null, mp4: null, jpgSize: 0, mp4Size: 0, path: sessionPath,
-      };
-      for (const f of files) {
+      const files = fs.readdirSync(sessionPath).map(f => {
         const fp = path.join(sessionPath, f);
-        const stat = fs.statSync(fp);
-        if (f.endsWith('.jpg')) { record.jpg = fp; record.jpgSize = stat.size; }
-        else if (f.endsWith('.mp4')) { record.mp4 = fp; record.mp4Size = stat.size; }
-      }
+        try { return { name: f, path: fp, size: fs.statSync(fp).size }; }
+        catch { return null; }
+      }).filter(Boolean);
+      const record = buildRecord(day, session, files, sessionPath);
       if (record.jpg || record.mp4) allRecords.push(record);
     }
   }

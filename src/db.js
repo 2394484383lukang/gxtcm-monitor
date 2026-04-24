@@ -6,58 +6,9 @@ const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'monit
 
 let db;
 
-function init(database) {
-  if (database) {
-    db = database;
-    db.pragma('journal_mode = WAL');
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS events (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        timestamp TEXT NOT NULL,
-        event_type TEXT NOT NULL,
-        file_path TEXT NOT NULL,
-        file_size INTEGER,
-        file_ext TEXT,
-        is_image INTEGER DEFAULT 0,
-        content_hash TEXT
-      )
-    `);
-    db.exec(`CREATE INDEX IF NOT EXISTS idx_events_timestamp ON events(timestamp)`);
-    db.exec(`CREATE INDEX IF NOT EXISTS idx_events_type ON events(event_type)`);
-    db.exec(`CREATE INDEX IF NOT EXISTS idx_events_path ON events(file_path)`);
-
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS activities (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        date TEXT NOT NULL,
-        time TEXT NOT NULL,
-        app TEXT,
-        title TEXT,
-        duration INTEGER,
-        state INTEGER,
-        parsed_at TEXT DEFAULT CURRENT_TIMESTAMP
-      )
-    `);
-    db.exec(`CREATE INDEX IF NOT EXISTS idx_activities_date ON activities(date)`);
-    db.exec(`CREATE INDEX IF NOT EXISTS idx_activities_app ON activities(app)`);
-
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS scan_cache (
-        key TEXT PRIMARY KEY,
-        data TEXT NOT NULL,
-        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-      )
-    `);
-    return db;
-  }
-  // Original behavior - unchanged
-  const dir = path.dirname(DB_PATH);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  db = new Database(DB_PATH);
-  db.pragma('journal_mode = WAL');
-  db.exec(`
+function setupSchema(database) {
+  database.pragma('journal_mode = WAL');
+  database.exec(`
     CREATE TABLE IF NOT EXISTS events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       timestamp TEXT NOT NULL,
@@ -69,11 +20,10 @@ function init(database) {
       content_hash TEXT
     )
   `);
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_events_timestamp ON events(timestamp)`);
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_events_type ON events(event_type)`);
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_events_path ON events(file_path)`);
-
-  db.exec(`
+  database.exec(`CREATE INDEX IF NOT EXISTS idx_events_timestamp ON events(timestamp)`);
+  database.exec(`CREATE INDEX IF NOT EXISTS idx_events_type ON events(event_type)`);
+  database.exec(`CREATE INDEX IF NOT EXISTS idx_events_path ON events(file_path)`);
+  database.exec(`
     CREATE TABLE IF NOT EXISTS activities (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       date TEXT NOT NULL,
@@ -85,16 +35,29 @@ function init(database) {
       parsed_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_activities_date ON activities(date)`);
-  db.exec(`CREATE INDEX IF NOT EXISTS idx_activities_app ON activities(app)`);
-
-  db.exec(`
+  database.exec(`CREATE INDEX IF NOT EXISTS idx_activities_date ON activities(date)`);
+  database.exec(`CREATE INDEX IF NOT EXISTS idx_activities_app ON activities(app)`);
+  database.exec(`
     CREATE TABLE IF NOT EXISTS scan_cache (
       key TEXT PRIMARY KEY,
       data TEXT NOT NULL,
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `);
+}
+
+function init(database) {
+  if (database) {
+    db = database;
+    setupSchema(db);
+    return db;
+  }
+  const dir = path.dirname(DB_PATH);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  db = new Database(DB_PATH);
+  setupSchema(db);
   return db;
 }
 

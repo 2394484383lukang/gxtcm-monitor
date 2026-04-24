@@ -7,13 +7,17 @@ const scanCacheFixture = require('../../helpers/fixtures/scanCache.json');
 let app, db;
 
 beforeAll(() => {
+  jest.useFakeTimers().setSystemTime(new Date('2026-04-24T12:00:00Z'));
   db = createTestDb();
   seedActivities(db, activitiesFixture);
   seedScanCache(db, scanCacheFixture);
   app = createServer();
 });
 
-afterAll(() => { db.close(); });
+afterAll(() => {
+  jest.useRealTimers();
+  db.close();
+});
 
 describe('GET /api/overview', () => {
   it('返回概览数据结构', async () => {
