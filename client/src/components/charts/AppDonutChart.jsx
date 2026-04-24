@@ -1,24 +1,5 @@
 import ReactECharts from 'echarts-for-react';
-
-const APP_COLORS = {
-  'google chrome': '#4285f4',
-  '微信': '#07c160',
-  '终端': '#e94560',
-  'wps office': '#ff8800',
-  '豆包': '#9b59b6',
-  '企业微信': '#00bcd4',
-  'safari': '#00d68f',
-  'sourcetree': '#3498db',
-  'intellij idea': '#e74c3c',
-  'docker': '#2496ed',
-  'postman': '#ff6c37',
-  'code': '#007acc',
-  '活动监视器': '#ff9800',
-  '预览': '#9b59b6',
-  '访达': '#4285f4',
-};
-
-const DEFAULT_COLORS = ['#6c5ce7', '#00d68f', '#ffaa00', '#0095ff', '#e94560'];
+import { APP_COLORS, DEFAULT_CHART_COLORS, formatDuration } from '../../constants';
 
 function formatTime(seconds) {
   const hours = Math.floor(seconds / 3600);
@@ -29,20 +10,16 @@ function formatTime(seconds) {
   return `${minutes}m`;
 }
 
-function getTotalDuration(data) {
-  return data.reduce((sum, item) => sum + (item.duration || 0), 0);
-}
-
 export default function AppDonutChart({ data = [] }) {
   const topApps = data.slice(0, 5);
-  const totalSeconds = getTotalDuration(topApps);
-  const totalOthers = getTotalDuration(data.slice(5));
+  const totalSeconds = data.reduce((sum, item) => sum + (item.duration || 0), 0);
+  const totalOthers = data.slice(5).reduce((sum, item) => sum + (item.duration || 0), 0);
 
-  const chartData = topApps.map(app => ({
+  const chartData = topApps.map((app, index) => ({
     name: app.app,
     value: app.duration || 0,
     itemStyle: {
-      color: APP_COLORS[app.app.toLowerCase()] || DEFAULT_COLORS[topApps.indexOf(app) % DEFAULT_COLORS.length],
+      color: APP_COLORS[app.app.toLowerCase()] || DEFAULT_CHART_COLORS[index % DEFAULT_CHART_COLORS.length],
     },
   }));
 

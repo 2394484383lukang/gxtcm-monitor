@@ -12,17 +12,18 @@ export default function MiniHeatmap({ onDateSelect, selectedDate }) {
   const loadHeatmapData = async () => {
     try {
       const dates = await api.getActivityDates();
-      const data = await Promise.all(
-        dates.slice(-7).map(async date => {
+      const recentDates = dates.slice(-7);
+      const results = await Promise.all(
+        recentDates.map(async date => {
           try {
             const stats = await api.getActivityStats(date);
-            return [date, stats.total || 0];
+            return [date, stats.total || stats.totalCount || 0];
           } catch {
             return [date, 0];
           }
         })
       );
-      setHeatmapData(data);
+      setHeatmapData(results);
     } catch (error) {
       console.error('Failed to load heatmap data:', error);
     }
@@ -109,11 +110,11 @@ export default function MiniHeatmap({ onDateSelect, selectedDate }) {
   };
 
   if (heatmapData.length === 0) {
-    return <div className="text-[var(--muted)] text-sm text-center py-4">加载中...</div>;
+    return <div style={{ textAlign: 'center', padding: '16px 0', color: '#8a8f98', fontSize: 13 }}>加载中...</div>;
   }
 
   return (
-    <div className="relative">
+    <div style={{ position: 'relative' }}>
       <ReactECharts
         option={option}
         onEvents={onEvents}
@@ -121,7 +122,7 @@ export default function MiniHeatmap({ onDateSelect, selectedDate }) {
         opts={{ renderer: 'svg' }}
       />
       {selectedDate && (
-        <div className="text-xs text-[var(--muted)] text-center mt-2">
+        <div style={{ textAlign: 'center', fontSize: 12, color: '#8a8f98', marginTop: 8 }}>
           {selectedDate}
         </div>
       )}
