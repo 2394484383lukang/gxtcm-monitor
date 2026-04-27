@@ -39,10 +39,9 @@ function ScreenTab() {
   const loadScreenDates = useCallback(async () => {
     try {
       const data = await api.getScreenDates();
-      const reversed = [...data].reverse();
-      setDates(reversed);
-      if (reversed.length > 0) {
-        setSelectedDate(reversed[0].date);
+      setDates(data);
+      if (data.length > 0) {
+        setSelectedDate(data[0].date);
       }
     } catch (error) {
       console.error('Failed to load screen dates:', error);
