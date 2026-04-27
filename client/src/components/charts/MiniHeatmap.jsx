@@ -120,6 +120,7 @@ export default function MiniHeatmap({ onDateSelect, selectedDate }) {
         onEvents={onEvents}
         style={{ height: '120px' }}
         opts={{ renderer: 'svg' }}
+        lazyUpdate
       />
       {selectedDate && (
         <div style={{ textAlign: 'center', fontSize: 12, color: '#8a8f98', marginTop: 8 }}>

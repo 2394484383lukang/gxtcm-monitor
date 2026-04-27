@@ -118,5 +118,5 @@ export default function AppDonutChart({ data = [] }) {
     ],
   };
 
-  return <ReactECharts option={option} style={{ height: '320px' }} opts={{ renderer: 'svg' }} />;
+  return <ReactECharts option={option} style={{ height: '320px' }} opts={{ renderer: 'svg' }} lazyUpdate />;
 }

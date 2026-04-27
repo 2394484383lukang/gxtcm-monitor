@@ -127,7 +127,9 @@ function createServer() {
       const appInfo = mapping[appName];
 
       if (!appInfo || !appInfo.instPath) {
-        return res.status(404).send('Not found');
+        res.setHeader('Content-Type', 'image/svg+xml');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.send(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" rx="28" fill="#6c5ce7"/><text x="64" y="72" text-anchor="middle" fill="#fff" font-size="48" font-family="system-ui">${(appInfo?.name || appName)[0].toUpperCase()}</text></svg>`);
       }
 
       // Check PNG cache
@@ -141,7 +143,9 @@ function createServer() {
       // Find and convert icon
       const iconPath = findIconFile(appInfo);
       if (!iconPath) {
-        return res.status(404).send('No icon');
+        res.setHeader('Content-Type', 'image/svg+xml');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.send(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" rx="28" fill="#6c5ce7"/><text x="64" y="72" text-anchor="middle" fill="#fff" font-size="48" font-family="system-ui">${(appInfo?.name || appName)[0].toUpperCase()}</text></svg>`);
       }
 
       convertIcon(iconPath, cacheFile);
