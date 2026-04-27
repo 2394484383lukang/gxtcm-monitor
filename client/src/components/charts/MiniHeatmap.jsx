@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import ReactECharts from 'echarts-for-react';
 import { api } from '../../api';
+import LazyChart from './LazyChart';
 
 export default function MiniHeatmap({ onDateSelect, selectedDate }) {
   const [heatmapData, setHeatmapData] = useState([]);
@@ -115,12 +115,11 @@ export default function MiniHeatmap({ onDateSelect, selectedDate }) {
 
   return (
     <div style={{ position: 'relative' }}>
-      <ReactECharts
+      <LazyChart
         option={option}
         onEvents={onEvents}
         style={{ height: '120px' }}
         opts={{ renderer: 'svg' }}
-        lazyUpdate
       />
       {selectedDate && (
         <div style={{ textAlign: 'center', fontSize: 12, color: '#8a8f98', marginTop: 8 }}>

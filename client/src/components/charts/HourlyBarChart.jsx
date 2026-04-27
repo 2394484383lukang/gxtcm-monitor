@@ -1,5 +1,5 @@
-import ReactECharts from 'echarts-for-react';
 import * as echarts from 'echarts';
+import LazyChart from './LazyChart';
 
 export default function HourlyBarChart({ data = [] }) {
   const currentHour = new Date().getHours();
@@ -86,5 +86,5 @@ export default function HourlyBarChart({ data = [] }) {
     ],
   };
 
-  return <ReactECharts option={option} style={{ height: '320px' }} opts={{ renderer: 'svg' }} lazyUpdate />;
+  return <LazyChart option={option} style={{ height: '320px' }} opts={{ renderer: 'svg' }} />;
 }

@@ -1,5 +1,5 @@
-import ReactECharts from 'echarts-for-react';
 import { APP_COLORS, DEFAULT_CHART_COLORS, formatDuration } from '../../constants';
+import LazyChart from './LazyChart';
 
 function formatTime(seconds) {
   const hours = Math.floor(seconds / 3600);
@@ -118,5 +118,5 @@ export default function AppDonutChart({ data = [] }) {
     ],
   };
 
-  return <ReactECharts option={option} style={{ height: '320px' }} opts={{ renderer: 'svg' }} lazyUpdate />;
+  return <LazyChart option={option} style={{ height: '320px' }} opts={{ renderer: 'svg' }} />;
 }
