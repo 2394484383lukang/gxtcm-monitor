@@ -10,6 +10,7 @@ export default function useApiRequest(request, options = {}) {
   const [loading, setLoading] = useState(Boolean(enabled));
   const [error, setError] = useState(null);
   const requestRef = useRef(request);
+  const onErrorRef = useRef(onError);
   const controllerRef = useRef(null);
   const timerRef = useRef(null);
   const mountedRef = useRef(true);
@@ -17,7 +18,8 @@ export default function useApiRequest(request, options = {}) {
 
   useEffect(() => {
     requestRef.current = request;
-  }, [request]);
+    onErrorRef.current = onError;
+  }, [request, onError]);
 
   const execute = useCallback(async ({ silent = false } = {}) => {
     const sequence = ++sequenceRef.current;
@@ -35,13 +37,13 @@ export default function useApiRequest(request, options = {}) {
     } catch (requestError) {
       if (!isAbortError(requestError) && mountedRef.current && sequence === sequenceRef.current) {
         setError(requestError);
-        onError?.(requestError);
+        onErrorRef.current?.(requestError);
       }
       return undefined;
     } finally {
       if (mountedRef.current && sequence === sequenceRef.current && !silent) setLoading(false);
     }
-  }, [onError]);
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
