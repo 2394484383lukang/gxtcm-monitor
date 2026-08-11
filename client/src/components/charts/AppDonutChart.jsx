@@ -1,6 +1,8 @@
 import { APP_COLORS, DEFAULT_CHART_COLORS } from '../../constants';
 import LazyChart from './LazyChart';
 
+const SVG_RENDERER_OPTIONS = { renderer: 'svg' };
+
 function formatTime(seconds) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -118,5 +120,5 @@ export default function AppDonutChart({ data = [] }) {
     ],
   };
 
-  return <LazyChart option={option} style={{ height: '320px' }} opts={{ renderer: 'svg' }} />;
+  return <LazyChart option={option} style={{ height: '320px' }} opts={SVG_RENDERER_OPTIONS} />;
 }

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import LazyChart from './LazyChart';
+
+const SVG_RENDERER_OPTIONS = { renderer: 'svg' };
 import useApiRequest from '../../hooks/useApiRequest';
 import { api } from '../../api';
 
@@ -28,5 +30,5 @@ export default function MiniHeatmap({ onDateSelect, selectedDate }) {
   const onEvents = { click: params => { if (params.componentType === 'series' && onDateSelect) onDateSelect(params.value[0]); } };
   if (loading && !chartData.length) return <div style={{ textAlign: 'center', padding: '16px 0', color: '#8a8f98', fontSize: 13 }}>加载中...</div>;
   if (!chartData.length) return <div style={{ textAlign: 'center', padding: '16px 0', color: '#8a8f98', fontSize: 13 }}>暂无活动数据</div>;
-  return <div style={{ position: 'relative' }}><LazyChart option={option} onEvents={onEvents} style={{ height: '120px' }} opts={{ renderer: 'svg' }} />{selectedDate && <div style={{ textAlign: 'center', fontSize: 12, color: '#8a8f98', marginTop: 8 }}>{selectedDate}</div>}</div>;
+  return <div style={{ position: 'relative' }}><LazyChart option={option} onEvents={onEvents} style={{ height: '120px' }} opts={SVG_RENDERER_OPTIONS} />{selectedDate && <div style={{ textAlign: 'center', fontSize: 12, color: '#8a8f98', marginTop: 8 }}>{selectedDate}</div>}</div>;
 }

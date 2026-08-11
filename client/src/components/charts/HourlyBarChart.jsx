@@ -1,5 +1,7 @@
 import LazyChart from './LazyChart';
 
+const SVG_RENDERER_OPTIONS = { renderer: 'svg' };
+
 export default function HourlyBarChart({ data = [] }) {
   const currentHour = new Date().getHours();
 
@@ -76,5 +78,5 @@ export default function HourlyBarChart({ data = [] }) {
     ],
   };
 
-  return <LazyChart option={option} style={{ height: '320px' }} opts={{ renderer: 'svg' }} />;
+  return <LazyChart option={option} style={{ height: '320px' }} opts={SVG_RENDERER_OPTIONS} />;
 }
