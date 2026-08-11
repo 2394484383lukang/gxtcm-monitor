@@ -14,10 +14,8 @@ const fallback = (name, size, style) => (
   />
 );
 
-const iconCache = new Map();
-
 export default function AppIcon({ name, size = 20, style = {} }) {
-  const [error, setError] = useState(() => !name || iconCache.get(name) === false);
+  const [error, setError] = useState(false);
 
   if (error || !name) return fallback(name, size, style);
 
@@ -25,10 +23,7 @@ export default function AppIcon({ name, size = 20, style = {} }) {
     <img
       src={`/api/app-icon/${encodeURIComponent(name)}`}
       alt={name}
-      onError={() => {
-        iconCache.set(name, false);
-        setError(true);
-      }}
+      onError={() => setError(true)}
       style={{
         width: size,
         height: size,

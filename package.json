@@ -10,6 +10,8 @@
     "dev": "node src/index.js & npm run dev --prefix client",
     "start": "npm run build --prefix client && node src/index.js",
     "debug": "node --inspect src/index.js",
+    "db:stats": "node scripts/db-stats.js",
+    "db:maintain": "node scripts/db-maintain.js",
     "lint": "eslint src/ --config eslint.config.js",
     "lint:fix": "eslint src/ --config eslint.config.js --fix",
     "test": "jest --verbose",

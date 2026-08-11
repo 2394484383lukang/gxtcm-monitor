@@ -51,3 +51,20 @@ describe('GET /api/resource', () => {
     expect(res.body).toHaveProperty('connections');
   });
 });
+
+describe('GET /api/changes', () => {
+  it('支持分页并返回解析后的前后快照', async () => {
+    db.prepare(`
+      INSERT INTO change_history
+        (timestamp, category, change_type, item_key, summary, before_data, after_data)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run('2026-04-24T12:00:00.000Z', 'software', 'updated', 'com.example.app', '示例应用已更新', JSON.stringify({ version: '1' }), JSON.stringify({ version: '2' }));
+    const res = await request(app).get('/api/changes?page=1&limit=10&category=software');
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+    expect(res.body.rows[0]).toEqual(expect.objectContaining({
+      category: 'software', change_type: 'updated',
+      before: { version: '1' }, after: { version: '2' },
+    }));
+  });
+});

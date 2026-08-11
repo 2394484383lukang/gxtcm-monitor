@@ -51,6 +51,18 @@ describe('GET /api/events', () => {
     expect(res.body.rows).toHaveLength(2);
     expect(res.body.totalPages).toBe(2);
   });
+
+  it('分页参数会被限制在安全范围内', async () => {
+    const tooSmall = await request(app).get('/api/events?page=-10&limit=-1');
+    expect(tooSmall.status).toBe(200);
+    expect(tooSmall.body.page).toBe(1);
+    expect(tooSmall.body.limit).toBe(1);
+    expect(tooSmall.body.rows).toHaveLength(1);
+
+    const tooLarge = await request(app).get('/api/events?limit=999999');
+    expect(tooLarge.status).toBe(200);
+    expect(tooLarge.body.limit).toBe(200);
+  });
 });
 
 describe('GET /api/stats', () => {

@@ -36,6 +36,12 @@ describe('GET /api/activities', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
   });
+
+  it('限制单次返回的活动数量', async () => {
+    const res = await request(app).get('/api/activities?date=2026-04-24&limit=2');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+  });
 });
 
 describe('GET /api/activities/dates', () => {
@@ -78,5 +84,26 @@ describe('GET /api/activities/stats', () => {
     expect(res.status).toBe(200);
     expect(res.body.totalCount).toBe(0);
     expect(res.body.activeTime).toBe(0);
+  });
+});
+
+describe('GET /api/activities/heatmap', () => {
+  it('单次聚合返回每日活动次数与状态时长', async () => {
+    const res = await request(app).get('/api/activities/heatmap?days=30');
+    expect(res.status).toBe(200);
+    const day = res.body.find(item => item.date === '2026-04-24');
+    expect(day).toEqual(expect.objectContaining({
+      date: '2026-04-24', count: 5,
+      active: expect.any(Number), afk: expect.any(Number), lock: expect.any(Number),
+    }));
+  });
+});
+
+describe('GET /api/activities/hourly', () => {
+  it('始终返回 24 个小时桶', async () => {
+    const res = await request(app).get('/api/activities/hourly?date=2026-04-24');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(24);
+    expect(res.body[0]).toEqual(expect.objectContaining({ hour: 0, count: expect.any(Number) }));
   });
 });

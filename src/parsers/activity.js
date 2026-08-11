@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
-const { insertActivity, clearActivities } = require('../db');
-
-const ACTINFO_DIR = '/usr/local/.gxtcm/tcmuih/actinfo';
+const { insertActivities, replaceActivities } = require('../db');
+const { ACTINFO_DIR } = require('../config');
+const { beginParserRun, markParserSuccess, markParserSkipped, markParserFailure } = require('../runtime-status');
 
 function parseActivityData(data) {
   const results = [];
@@ -26,25 +26,44 @@ function parseActivityFile(filePath) {
     const raw = fs.readFileSync(filePath, 'utf-8');
     const data = JSON.parse(raw);
     return parseActivityData(data);
-  } catch { return []; }
+  } catch (error) {
+    throw new Error(`Failed to parse activity file ${filePath}: ${error.message}`, { cause: error });
+  }
 }
 
 function parseAll() {
-  if (!fs.existsSync(ACTINFO_DIR)) return 0;
-  clearActivities();
-  const files = fs.readdirSync(ACTINFO_DIR).filter(f => f.match(/^\d{4}-\d{2}-\d{2}$/));
-  let count = 0;
-  for (const file of files) {
-    const activities = parseActivityFile(path.join(ACTINFO_DIR, file));
-    for (const act of activities) { insertActivity(act); count++; }
+  beginParserRun('activity', { source: ACTINFO_DIR });
+  if (!fs.existsSync(ACTINFO_DIR)) {
+    markParserSkipped('activity', 'source-missing', { records: 0 });
+    return 0;
   }
-  return count;
+
+  try {
+    const files = fs.readdirSync(ACTINFO_DIR).filter(f => f.match(/^\d{4}-\d{2}-\d{2}$/));
+    const activities = [];
+    for (const file of files) {
+      activities.push(...parseActivityFile(path.join(ACTINFO_DIR, file)));
+    }
+    const count = replaceActivities(activities);
+    markParserSuccess('activity', { records: count });
+    return count;
+  } catch (error) {
+    markParserFailure('activity', error);
+    return 0;
+  }
 }
 
 function parseFile(filePath) {
-  const activities = parseActivityFile(filePath);
-  for (const act of activities) insertActivity(act);
-  return activities.length;
+  beginParserRun('activity', { source: filePath });
+  try {
+    const activities = parseActivityFile(filePath);
+    const count = insertActivities(activities);
+    markParserSuccess('activity', { records: count, source: filePath });
+    return count;
+  } catch (error) {
+    markParserFailure('activity', error, { source: filePath });
+    return 0;
+  }
 }
 
-module.exports = { parseAll, parseFile, parseActivityData, ACTINFO_DIR };
+module.exports = { parseAll, parseFile, parseActivityData, parseActivityFile, ACTINFO_DIR };

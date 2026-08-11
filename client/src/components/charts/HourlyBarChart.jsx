@@ -1,4 +1,3 @@
-import * as echarts from 'echarts';
 import LazyChart from './LazyChart';
 
 export default function HourlyBarChart({ data = [] }) {
@@ -62,24 +61,15 @@ export default function HourlyBarChart({ data = [] }) {
           value: item.count,
           itemStyle: {
             color: index === currentHour
-              ? new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                  { offset: 0, color: '#e94560' },
-                  { offset: 1, color: '#ff6b81' },
-                ])
-              : new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                  { offset: 0, color: '#6c5ce7' },
-                  { offset: 1, color: '#8b7cf5' },
-                ]),
+              ? '#e94560'
+              : '#6c5ce7',
             borderRadius: [4, 4, 0, 0],
           },
         })),
         barWidth: '60%',
         emphasis: {
           itemStyle: {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              { offset: 0, color: '#e94560' },
-              { offset: 1, color: '#ff6b81' },
-            ]),
+            color: '#e94560',
           },
         },
       },

@@ -5,7 +5,7 @@ const security = require('./security');
 const screen = require('./screen');
 const resource = require('./resource');
 
-function runAll() {
+async function runAll() {
   console.log('Running parsers...');
   const actCount = activity.parseAll();
   console.log(`  Activity: ${actCount} records`);
@@ -15,7 +15,7 @@ function runAll() {
   console.log(`  Network: ${peers ? peers.length : 0} devices`);
   const sec = security.parse();
   console.log(`  Security: ${sec ? 'loaded' : 'none'}`);
-  const screens = screen.scan();
+  const screens = await screen.scan();
   console.log(`  Screens: ${screens.length} recordings`);
   console.log('Parsers complete.');
 }

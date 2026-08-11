@@ -1,4 +1,4 @@
-import { APP_COLORS, DEFAULT_CHART_COLORS, formatDuration } from '../../constants';
+import { APP_COLORS, DEFAULT_CHART_COLORS } from '../../constants';
 import LazyChart from './LazyChart';
 
 function formatTime(seconds) {
